@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Journey | Happy Birthday</title>
+    <!-- Modern Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a0a0c;
+            --accent-primary: #c3a4ff;
+            --accent-secondary: #ff9fb2;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-main: #e0e0e0;
+            --text-dim: #a0a0a0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            overflow: hidden; /* Controlled by JS journey */
+            line-height: 1.6;
+        }
+
+        /* --- Ambient Background --- */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at 50% 50%, #1a1a2e 0%, #0a0a0c 100%);
+        }
+
+        /* --- Transitions --- */
+        .section {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .section.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .section.hidden-up {
+            transform: translateY(-50px);
+            opacity: 0;
+        }
+
+        /* --- Typography --- */
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p {
+            font-size: clamp(1rem, 2vw, 1.25rem);
+            color: var(--text-dim);
+            max-width: 600px;
+        }
+
+        /* --- Glassmorphism UI --- */
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 3rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            max-width: 800px;
+            width: 100%;
+        }
+
+        /* --- Buttons --- */
+        .btn {
+            margin-top: 2rem;
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            border: 1px solid var(--accent-primary);
+            background: transparent;
+            color: var(--accent-primary);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .btn:hover {
+            background: var(--accent-primary);
+            color: var(--bg-dark);
+            box-shadow: 0 0 30px rgba(195, 164, 255, 0.4);
+            transform: translateY(-3px);
+        }
+
+        /* --- Gallery Interaction --- */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 2rem;
+            width: 100%;
+        }
+
+        .photo-slot {
+            aspect-ratio: 1;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            border: 1px dashed var(--glass-border);
+            transition: 0.3s;
+        }
+
+        .photo-slot:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: scale(1.05);
+        }
+
+        /* --- Wish Interaction --- */
+        #wish-input {
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid var(--accent-secondary);
+            color: white;
+            font-size: 1.5rem;
+            padding: 10px;
+            width: 100%;
+            text-align: center;
+            margin-top: 2rem;
+            outline: none;
+        }
+
+        /* --- Custom Cursor --- */
+        .cursor {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--accent-primary);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.1s ease;
+        }
+
+        @media (max-width: 600px) {
+            .glass-card { padding: 1.5rem; }
+            h1 { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cursor" id="cursor"></div>
+    <div id="canvas-container">
+        <canvas id="particleCanvas"></canvas>
+    </div>
+
+    <!-- JOURNEY STEP 1: Intro -->
+    <section class="section active" id="step1">
+        <h1 style="font-style: italic;">Hello, You.</h1>
+        <p>A little space created just for your special day.</p>
+        <button class="btn" onclick="nextStep(1)">Open My Gift</button>
+    </section>
+
+    <!-- JOURNEY STEP 2: The Heartfelt Message -->
+    <section class="section" id="step2">
+        <div class="glass-card">
+            <h1>Happy Birthday!</h1>
+            <p>In a world of billions, you manage to be my favorite person. Today isn't just a date on the calendar; it’s a celebration of every laugh we’ve shared and every moment you’ve made brighter.</p>
+            <p style="margin-top: 1rem;">You deserve a year as breathtaking as you are.</p>
+            <button class="btn" onclick="nextStep(2)">Look Back</button>
+        </div>
+    </section>
+
+    <!-- JOURNEY STEP 3: Memories -->
+    <section class="section" id="step3">
+        <div class="glass-card">
+            <h1>Moments Together</h1>
+            <p>Every small memory with you is a treasure. (Hover to reveal)</p>
+            <div class="gallery">
+                <div class="photo-slot">The First Day</div>
+                <div class="photo-slot">That One Night</div>
+                <div class="photo-slot">Our Best Trip</div>
+                <div class="photo-slot">Everyday Magic</div>
+            </div>
+            <button class="btn" onclick="nextStep(3)">One Last Thing</button>
+        </div>
+    </section>
+
+    <!-- JOURNEY STEP 4: Make a Wish -->
+    <section class="section" id="step4">
+        <h1>Make a Wish</h1>
+        <p>Type your biggest dream for this year below and let it go into the universe.</p>
+        <div style="max-width: 400px; width: 100%;">
+            <input type="text" id="wish-input" placeholder="My wish is..." autocomplete="off">
+        </div>
+        <button class="btn" onclick="completeWish()">Release into the Stars</button>
+    </section>
+
+    <!-- JOURNEY STEP 5: Final Reveal -->
+    <section class="section" id="step5">
+        <h1 id="finalText">Always Here For You.</h1>
+        <p>Enjoy your day to the absolute fullest. ❤️</p>
+        <button class="btn" onclick="resetJourney()">Restart Journey</button>
+    </section>
+
+    <script>
+        // --- 1. Custom Cursor Logic ---
+        const cursor = document.getElementById('cursor');
+        document.addEventListener('mousemove', e => {
+            cursor.style.left = e.clientX - 10 + 'px';
+            cursor.style.top = e.clientY - 10 + 'px';
+        });
+
+        // --- 2. Journey Navigation Logic ---
+        function nextStep(current) {
+            const currentSection = document.getElementById(`step${current}`);
+            const nextSection = document.getElementById(`step${current + 1}`);
+            
+            currentSection.classList.remove('active');
+            currentSection.classList.add('hidden-up');
+            
+            setTimeout(() => {
+                nextSection.classList.add('active');
+            }, 600);
+        }
+
+        function completeWish() {
+            const wish = document.getElementById('wish-input').value;
+            if (wish.trim() === "") {
+                alert("Don't forget to make a wish!");
+                return;
+            }
+            // Transition to final
+            nextStep(4);
+            // Dynamic final text
+            setTimeout(() => {
+                document.getElementById('finalText').innerText = "Your wish is now a star.";
+            }, 1000);
+            
+            // Trigger extra particles
+            createBurst();
+        }
+
+        function resetJourney() {
+            location.reload();
+        }
+
+        // --- 3. Magical Particle System ---
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function initCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        class Particle {
+            constructor(x, y, size, color, speedX, speedY) {
+                this.x = x || Math.random() * canvas.width;
+                this.y = y || Math.random() * canvas.height;
+                this.size = size || Math.random() * 2 + 0.5;
+                this.color = color || 'rgba(195, 164, 255, 0.3)';
+                this.speedX = speedX || Math.random() * 0.5 - 0.25;
+                this.speedY = speedY || Math.random() * 0.5 - 0.25;
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                if (this.x > canvas.width) this.x = 0;
+                if (this.x < 0) this.x = canvas.width;
+                if (this.y > canvas.height) this.y = 0;
+                if (this.y < 0) this.y = canvas.height;
+            }
+
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function createBurst() {
+            for(let i=0; i<100; i++) {
+                particles.push(new Particle(
+                    canvas.width/2, 
+                    canvas.height/2, 
+                    Math.random()*3, 
+                    '#ff9fb2', 
+                    (Math.random()-0.5)*10, 
+                    (Math.random()-0.5)*10
+                ));
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', initCanvas);
+        initCanvas();
+        for (let i = 0; i < 150; i++) particles.push(new Particle());
+        animate();
+    </script>
+</body>
+</html>
